@@ -26,6 +26,7 @@ func parseTemplate(template string) (parsed []string, toBeExpanded []bool, e err
 		// looks confusing but this checks if the rune value is a single backslash '\' but it must be esccaped syntatically
 		if runeValue == '\\' {
 			isEscaped = true
+			continue
 		}
 
 		// handles the withinBraces boolean and getting the string from string builder
