@@ -7,65 +7,85 @@ import (
 
 func TestHappyParseTemplate(t *testing.T) {
 	testCases := map[string]struct {
-		input                string
-		expectedParsed       []string
-		expectedToBeExpanded []bool
+		input                  string
+		expectedParsedTemplate []parsedTemplateElem
 	}{
 		"basic": {
-			input:                "first{second}third{forth}fifth",
-			expectedParsed:       []string{"first", "second", "third", "forth", "fifth"},
-			expectedToBeExpanded: []bool{false, true, false, true, false},
+			input: "first{2}third{4}fifth{end}",
+			expectedParsedTemplate: []parsedTemplateElem{
+				{"first", -2},
+				{"", 2},
+				{"third", -2},
+				{"", 4},
+				{"fifth", -2},
+				{"end", -1},
+			},
 		},
 		"empty": {
-			input:                "",
-			expectedParsed:       nil,
-			expectedToBeExpanded: nil,
+			input:                  "",
+			expectedParsedTemplate: nil,
 		},
 		"only expanded part": {
-			input:                "{1}{2}{3}",
-			expectedParsed:       []string{"1", "2", "3"},
-			expectedToBeExpanded: []bool{true, true, true},
+			input: "{1}{2}{3}",
+			expectedParsedTemplate: []parsedTemplateElem{
+				{"", 1},
+				{"", 2},
+				{"", 3},
+			},
 		},
 		"only fixed part": {
 			// probably wouldn't want this as real input for renamer but anyway
-			input:                "something",
-			expectedParsed:       []string{"something"},
-			expectedToBeExpanded: []bool{false},
+			input: "something",
+			expectedParsedTemplate: []parsedTemplateElem{
+				{"something", -2},
+			},
 		},
 		"non-escaped, empty braces should be ignored": {
-			input:                "hi{}{end}",
-			expectedParsed:       []string{"hi", "end"},
-			expectedToBeExpanded: []bool{false, true},
+			input: "hi{}{end}",
+			expectedParsedTemplate: []parsedTemplateElem{
+				{"hi", -2},
+				{"end", -1},
+			},
 		},
 		"escaping backslashes": {
-			input:                `\\{\\}`,
-			expectedParsed:       []string{`\`, `\`},
-			expectedToBeExpanded: []bool{false, true},
+			input: `\\{\\}`,
+			expectedParsedTemplate: []parsedTemplateElem{
+				{`\`, -2},
+				{`\`, -1},
+			},
 		},
 		"escaping braces": {
-			input:                `\{this is escaped\}{\{this is also escaped but within braces\}}`,
-			expectedParsed:       []string{"{this is escaped}", "{this is also escaped but within braces}"},
-			expectedToBeExpanded: []bool{false, true},
+			input: `\{this is escaped\}{\{this is also escaped but within braces\}}`,
+			expectedParsedTemplate: []parsedTemplateElem{
+				{"{this is escaped}", -2},
+				{"{this is also escaped but within braces}", -1},
+			},
 		},
 		"any character after a single backslash should be treated literally": {
 			// even for non-special characters, aka other than braces and the backslash itself
 			// this means you can put single backslahes before regular characters and the backslash will be ignored
-			input:                `\fi\rst{\s\ec\o\nd}t\hird{fo\rt\h}fi\fth`,
-			expectedParsed:       []string{"first", "second", "third", "forth", "fifth"},
-			expectedToBeExpanded: []bool{false, true, false, true, false},
+			input: `\f\ir\st{\2}th\ird{4}f\i\fth{e\nd}`,
+			expectedParsedTemplate: []parsedTemplateElem{
+				{"first", -2},
+				{"", 2},
+				{"third", -2},
+				{"", 4},
+				{"fifth", -2},
+				{"end", -1},
+			},
 		},
 	}
 
 	for name, testCase := range testCases {
-		actualParsed, actualToBeExpanded, err := parseTemplate(testCase.input)
+		actualParsedTemplate, err := parseTemplate(testCase.input)
 		if err != nil {
 			t.Errorf("test %v: should not get error: %v", name, err)
 		}
-		if !slices.Equal(testCase.expectedParsed, actualParsed) || !slices.Equal(testCase.expectedToBeExpanded, actualToBeExpanded) {
+		if !slices.Equal(testCase.expectedParsedTemplate, actualParsedTemplate) {
 			t.Logf("test %v:\n", name)
-			t.Logf("input: %#v", testCase.input)
-			t.Logf("expected: %#v, %#v\n", testCase.expectedParsed, testCase.expectedToBeExpanded)
-			t.Logf("actual: %#v, %#v\n", actualParsed, actualToBeExpanded)
+			t.Logf("input: %v", testCase.input)
+			t.Logf("expected: %v\n", testCase.expectedParsedTemplate)
+			t.Logf("actual: %v\n", actualParsedTemplate)
 			t.Fail()
 		}
 	}
@@ -107,7 +127,7 @@ func TestSadParseTemplate(t *testing.T) {
 	}
 
 	for name, testCase := range testCases {
-		_, _, err := parseTemplate(testCase.input)
+		_, err := parseTemplate(testCase.input)
 		// current comparing the error message only
 		if err.Error() != testCase.expectedErrorMessage {
 			t.Logf("test %s: should get error\n", name)
