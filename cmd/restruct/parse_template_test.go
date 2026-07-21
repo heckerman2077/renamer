@@ -124,6 +124,10 @@ func TestSadParseTemplate(t *testing.T) {
 			input:                "{}}",
 			expectedErrorMessage: "invalid syntax: encountered '}' without opening '{'",
 		},
+		"negative capture group index": {
+			input:                "{-1}",
+			expectedErrorMessage: "invalid syntax: negative capture group reference {-1}",
+		},
 	}
 
 	for name, testCase := range testCases {

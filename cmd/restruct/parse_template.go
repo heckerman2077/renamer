@@ -2,6 +2,7 @@ package restruct
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -74,7 +75,11 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 			// end of string within braces
 			// append the accumulated string if it is not empty
 			if builder.Len() != 0 {
-				parsedTemplate = append(parsedTemplate, parseExpandedString(builder.String()))
+				elem, err := parseExpandedString(builder.String())
+				if err != nil {
+					return nil, err
+				}
+				parsedTemplate = append(parsedTemplate, elem)
 				builder.Reset()
 			}
 			withinBraces = false
@@ -98,13 +103,17 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 
 // input is the string value within braces
 // this function parses it and returns the corresponding parsedTemplateElem
-func parseExpandedString(s string) parsedTemplateElem {
-	captureGroupNum, err := strconv.Atoi(s)
+func parseExpandedString(s string) (parsedTemplateElem, error) {
+	captureGroupIndex, err := strconv.Atoi(s)
 	if err != nil {
 		// element non-numeric, which is a non-capture group expanded string
-		return parsedTemplateElem{s, -1}
+		return parsedTemplateElem{s, -1}, nil
+	}
+
+	if captureGroupIndex < 0 {
+		return parsedTemplateElem{}, fmt.Errorf("invalid syntax: negative capture group reference {%d}", captureGroupIndex)
 	}
 
 	// element is numeric, which references a capture group
-	return parsedTemplateElem{"", captureGroupNum}
+	return parsedTemplateElem{"", captureGroupIndex}, nil
 }
