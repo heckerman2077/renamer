@@ -1,10 +1,9 @@
 /*
 Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
 */
 package main
 
-import "renamer/cmd"
+import "github.com/heckerman2077/renamer/cmd"
 
 func main() {
 	cmd.Execute()

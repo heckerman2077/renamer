@@ -1,4 +1,4 @@
-module renamer
+module github.com/heckerman2077/renamer
 
 go 1.26.5
 
