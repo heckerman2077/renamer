@@ -8,8 +8,9 @@ import (
 // Restruct for restructure/restructuring a string
 // since all members are of reference type, this type struct is passed by value
 type Restruct struct {
-	re             *regexp.Regexp
-	parsedTemplate []parsedTemplateElem
+	re               *regexp.Regexp
+	parsedTemplate   []parsedTemplateElem
+	unparsedTemplate string
 }
 
 // CreateRestruct creates and initializes a Restruct type
@@ -24,5 +25,13 @@ func CreateRestruct(reString, template string) (Restruct, error) {
 		return Restruct{}, err
 	}
 
-	return Restruct{re, parsedTemplate}, nil
+	return Restruct{re, parsedTemplate, template}, nil
+}
+
+func (r Restruct) GetTemplate() string {
+	return r.unparsedTemplate
+}
+
+func (r Restruct) GetRE() string {
+	return r.re.String()
 }
