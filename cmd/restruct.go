@@ -37,7 +37,15 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		}
 
 		oldName := file.Name()
-		newName, err := r.RestructString(oldName, nil)
+		oldPath := fmt.Sprintf("%s%s", path, oldName)
+
+		metadata, err := getMetadata(oldPath)
+		if e, ok := err.(restruct.ExpandValueNotFoundError); ok {
+			fmt.Printf("skipping %s: {%s} expand value not found\n", oldName, e.ExpandKey)
+			continue
+		}
+
+		newName, err := r.RestructString(oldName, metadata)
 		if _, ok := err.(restruct.REMatchingError); ok {
 			// skip filesnames that do not fully match the regular expression
 			continue
@@ -46,7 +54,6 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 			// fatal error
 			return renameCount, err
 		}
-		oldPath := fmt.Sprintf("%s%s", path, oldName)
 		newPath := fmt.Sprintf("%s%s", path, newName)
 
 		// QoL: do not print the prepending './' if present
