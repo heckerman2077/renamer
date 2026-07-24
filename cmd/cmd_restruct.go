@@ -56,7 +56,6 @@ to quickly create a Cobra application.`,
 			fmt.Printf("Files to be renamed: %d\n", renameCount)
 			fmt.Println("--------------- End of Preview ---------------")
 			fmt.Println("Run renamer again with the --confirm flag to apply the rename")
-			fmt.Printf("Command: renamer restruct --confirm '%s' '%s'", r.GetRE(), r.GetTemplate())
 		} else {
 			fmt.Printf("Files renamed: %d\n", renameCount)
 		}
