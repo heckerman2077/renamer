@@ -11,6 +11,12 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var (
+	Confirm     bool
+	Recursive   bool
+	RenameAtDir string
+)
+
 // restructCmd represents the restruct command
 var restructCmd = &cobra.Command{
 	Use:   "restruct",
@@ -32,7 +38,7 @@ to quickly create a Cobra application.`,
 			return err
 		}
 
-		if !confirm {
+		if !Confirm {
 			fmt.Println()
 			fmt.Println("--------------- Renamer Preview ---------------")
 			fmt.Println("-------------- Command: restruct --------------")
@@ -42,8 +48,8 @@ to quickly create a Cobra application.`,
 		}
 
 		path := "./"
-		if renameAtDir != "" {
-			path = renameAtDir
+		if RenameAtDir != "" {
+			path = RenameAtDir
 		}
 
 		renameCount, err := RestructInDir(path, r)
@@ -52,7 +58,7 @@ to quickly create a Cobra application.`,
 		}
 
 		fmt.Println()
-		if !confirm {
+		if !Confirm {
 			fmt.Printf("Files to be renamed: %d\n", renameCount)
 			fmt.Println("--------------- End of Preview ---------------")
 			fmt.Println("Run renamer again with the --confirm flag to apply the rename")
@@ -76,4 +82,7 @@ func init() {
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
 	// restructCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	rootCmd.PersistentFlags().BoolVarP(&Recursive, "recursive", "r", false, "apply rename operation recursively")
+	rootCmd.PersistentFlags().BoolVar(&Confirm, "confirm", false, "confirm rename operation")
+	rootCmd.PersistentFlags().StringVar(&RenameAtDir, "rename-at-dir", "", "run renamer in the directory at the specified path")
 }

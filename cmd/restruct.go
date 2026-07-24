@@ -24,7 +24,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 
 	for _, file := range files {
 		if file.IsDir() {
-			if recursive {
+			if Recursive {
 				// storing the paths of directories but not recursing right here
 				// a QoL thing so you don't get a subdirectory rename in the middle of regular files
 				// to avoid stuff like this:
@@ -61,7 +61,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		// use oldPathPrint, newPathPrint when printing to stdout
 		oldPathPrint := oldPath
 		newPathPrint := newPath
-		if renameAtDir == "" {
+		if RenameAtDir == "" {
 			// renameAtDir being empty means operating in current working directory
 			// './' is present so remove it when printing
 			oldPathPrint = oldPath[2:]
@@ -95,7 +95,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		renameCount++
 
 		// only print preview if confirm flag not present
-		if !confirm {
+		if !Confirm {
 			fmt.Printf("%s -> %s\n", oldPathPrint, newPathPrint)
 			continue
 		}
@@ -106,7 +106,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		}
 	}
 
-	if recursive {
+	if Recursive {
 		// recurse into subdirectories and add its renameCount
 		for _, subdirPath := range subdirPaths {
 			subdirRenameCount, err := RestructInDir(subdirPath, r)
