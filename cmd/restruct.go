@@ -24,6 +24,9 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		// for debugging and testing
+		// return nil
+
 		if len(args) != 2 {
 			return errors.New("restruct requires 2 arguments")
 		}
@@ -43,7 +46,17 @@ to quickly create a Cobra application.`,
 			fmt.Println()
 		}
 
-		renameCount, err := RestructInDir(".", r)
+		path := "."
+		if renameAtDir != "" {
+			if renameAtDir[len(renameAtDir)-1] == os.PathSeparator {
+				// remove the path seperator character at the last rune if it is provided
+				path = renameAtDir[:len(renameAtDir)-1]
+			} else {
+				path = renameAtDir
+			}
+		}
+
+		renameCount, err := RestructInDir(path, r)
 		if err != nil {
 			return err
 		}
@@ -115,6 +128,16 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		oldPath := fmt.Sprintf("%s%s", prependPath, oldName)
 		newPath := fmt.Sprintf("%s%s", prependPath, newName)
 
+		// QoL: do not print the prepending './' if present
+		oldPathPrint := oldPath
+		newPathPrint := newPath
+		if renameAtDir == "" {
+			// renameAtDir being empty means operating in current working directory
+			// './' is present so remove it when printing
+			oldPathPrint = oldPath[2:]
+			newPathPrint = newPath[2:]
+		}
+
 		// check if a file with newName already exists
 		exists, isDir, err := fileExistsIsDir(newPath)
 		if err != nil {
@@ -122,16 +145,16 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 			return renameCount, err
 		}
 		if exists {
-			fmt.Printf("attempting rename: %s -> %s\n", oldPath, newPath)
+			fmt.Printf("attempting rename: %s -> %s\n", oldPathPrint, newPathPrint)
 			if isDir {
 				// is directory, not overwritable
-				fmt.Printf("but %s already exists and is a directory\n", newPath)
+				fmt.Printf("but %s already exists and is a directory\n", newPathPrint)
 				fmt.Println("skipping...")
 				continue
 			}
 
 			// is regular file, overwritable
-			fmt.Printf("but %s already exists\n", newPath)
+			fmt.Printf("but %s already exists\n", newPathPrint)
 			// TODO prompt for overwrite
 
 			fmt.Println("skipping...")
@@ -143,7 +166,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 
 		// only print preview if confirm flag not present
 		if !confirm {
-			fmt.Printf("%s -> %s\n", oldPath, newPath)
+			fmt.Printf("%s -> %s\n", oldPathPrint, newPathPrint)
 			continue
 		}
 

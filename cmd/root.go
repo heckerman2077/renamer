@@ -10,8 +10,9 @@ import (
 )
 
 var (
-	confirm   bool
-	recursive bool
+	confirm     bool
+	recursive   bool
+	renameAtDir string
 )
 
 // rootCmd represents the base command when called without any subcommands
@@ -50,4 +51,5 @@ func init() {
 	// rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 	rootCmd.PersistentFlags().BoolVarP(&recursive, "recursive", "r", false, "apply rename operation recursively")
 	rootCmd.PersistentFlags().BoolVar(&confirm, "confirm", false, "confirm rename operation")
+	rootCmd.PersistentFlags().StringVar(&renameAtDir, "rename-at-dir", "", "run renamer in the directory at the specified path")
 }
