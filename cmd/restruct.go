@@ -46,14 +46,9 @@ to quickly create a Cobra application.`,
 			fmt.Println()
 		}
 
-		path := "."
+		path := "./"
 		if renameAtDir != "" {
-			if renameAtDir[len(renameAtDir)-1] == os.PathSeparator {
-				// remove the path seperator character at the last rune if it is provided
-				path = renameAtDir[:len(renameAtDir)-1]
-			} else {
-				path = renameAtDir
-			}
+			path = renameAtDir
 		}
 
 		renameCount, err := RestructInDir(path, r)
@@ -90,7 +85,10 @@ func init() {
 }
 
 func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) {
-	prependPath := fmt.Sprintf("%s%s", path, string(os.PathSeparator))
+	// ensure path ends with os.PathSeperator
+	if path[len(path)-1] != os.PathSeparator {
+		path = fmt.Sprintf("%s%s", path, string(os.PathSeparator))
+	}
 
 	// to store the paths of subdirectories found
 	// recurse into them right before returning if --recursive flag is given
@@ -110,7 +108,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 				// file01.txt -> file01.md
 				// subdir/otherfile.txt -> subdir/otherfile.md
 				// file02.txt -> file02.md
-				subdirPaths = append(subdirPaths, fmt.Sprintf("%s%s%s", path, string(os.PathSeparator), file.Name()))
+				subdirPaths = append(subdirPaths, fmt.Sprintf("%s%s", path, file.Name()))
 			}
 			continue
 		}
@@ -125,10 +123,12 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 			// fatal error
 			return renameCount, err
 		}
-		oldPath := fmt.Sprintf("%s%s", prependPath, oldName)
-		newPath := fmt.Sprintf("%s%s", prependPath, newName)
+		oldPath := fmt.Sprintf("%s%s", path, oldName)
+		newPath := fmt.Sprintf("%s%s", path, newName)
 
 		// QoL: do not print the prepending './' if present
+		// use oldPath, newPath when calling functions
+		// use oldPathPrint, newPathPrint when printing to stdout
 		oldPathPrint := oldPath
 		newPathPrint := newPath
 		if renameAtDir == "" {
