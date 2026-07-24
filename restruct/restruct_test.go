@@ -83,14 +83,14 @@ func TestRestructSad(t *testing.T) {
 			template:             "{1}_{2}_{map is nil}.md",
 			input:                "notes01.txt",
 			expandValues:         nil,
-			expectedErrorMessage: "this value in the template cannot be expanded: {map is nil}",
+			expectedErrorMessage: "{map is nil} expand value not found",
 		},
 		"map is non-nil but attempts to get value from non-existant key": {
 			reString:             `(.*)(\d\d).*`,
 			template:             "{1}_{2}_{non-existant key}.md",
 			input:                "notes01.txt",
 			expandValues:         map[string]string{},
-			expectedErrorMessage: "this value in the template cannot be expanded: {non-existant key}",
+			expectedErrorMessage: "{non-existant key} expand value not found",
 		},
 		"capture group index out of bounds": {
 			reString:             `(.*)(\d\d).*`,

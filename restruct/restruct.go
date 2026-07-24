@@ -5,18 +5,6 @@ import (
 	"strings"
 )
 
-// REMatchingError is a non-fatal error, unlike other returned errors
-// this error indicates that the regular expression cannot fully match the input string
-// the handler of this error may choose to move on to the next input or abort the operation
-type REMatchingError struct {
-	re    string
-	input string
-}
-
-func (e REMatchingError) Error() string {
-	return fmt.Sprintf("the regular expression %s does not fully match input string: %s", e.re, e.input)
-}
-
 func (r Restruct) RestructString(input string, expandValues map[string]string) (string, error) {
 	// used to accumulate the final return string
 	var builder strings.Builder
@@ -61,7 +49,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 			}
 
 			// value not found in expandValues map[string]string
-			return "", fmt.Errorf("this value in the template cannot be expanded: {%s}", elem.value)
+			return "", ExpandValueNotFoundError{elem.value}
 		}
 
 		// elem.parsedType <= -1
