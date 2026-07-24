@@ -23,13 +23,10 @@ and usage of using your command. For example:
 Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
+	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		// for debugging and testing
 		// return nil
-
-		if len(args) != 2 {
-			return errors.New("restruct requires 2 arguments")
-		}
 
 		// create and initialize restruct type
 		r, err := restruct.CreateRestruct(args[0], args[1])
