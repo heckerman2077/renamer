@@ -61,9 +61,8 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		// use oldPathPrint, newPathPrint when printing to stdout
 		oldPathPrint := oldPath
 		newPathPrint := newPath
-		if RenameAtDir == "" {
-			// renameAtDir being empty means operating in current working directory
-			// './' is present so remove it when printing
+		if path[0] == '.' && path[1] == os.PathSeparator {
+			// if './' is present, remove it when printing
 			oldPathPrint = oldPath[2:]
 			newPathPrint = newPath[2:]
 		}

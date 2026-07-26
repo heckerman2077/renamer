@@ -12,9 +12,8 @@ import (
 )
 
 var (
-	Confirm     bool
-	Recursive   bool
-	RenameAtDir string
+	Confirm   bool
+	Recursive bool
 )
 
 // restructCmd represents the restruct command
@@ -26,8 +25,10 @@ and usage of using your command. For example:
 
 Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
-	Args: cobra.ExactArgs(2),
+to quickly create a Cobra application.
+
+Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]`,
+	Args: cobra.RangeArgs(2, 3),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		// for debugging and testing
 		// return nil
@@ -48,8 +49,9 @@ to quickly create a Cobra application.`,
 		}
 
 		path := "./"
-		if RenameAtDir != "" {
-			path = RenameAtDir
+		// use the optional third argument [PATH] if provided
+		if len(args) == 3 {
+			path = args[2]
 		}
 
 		renameCount, err := RestructInDir(path, r)
@@ -84,5 +86,4 @@ func init() {
 	// restructCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 	rootCmd.PersistentFlags().BoolVarP(&Recursive, "recursive", "r", false, "apply rename operation recursively")
 	rootCmd.PersistentFlags().BoolVar(&Confirm, "confirm", false, "confirm rename operation")
-	rootCmd.PersistentFlags().StringVar(&RenameAtDir, "rename-at-dir", "", "run renamer in the directory at the specified path")
 }
