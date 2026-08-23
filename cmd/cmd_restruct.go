@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/heckerman2077/renamer/restruct"
 
@@ -49,10 +50,10 @@ Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]`,
 			fmt.Println()
 		}
 
-		path := "./"
+		path := "."
 		// use the optional third argument [PATH] if provided
 		if len(args) == 3 {
-			path = args[2]
+			path = filepath.Clean(args[2])
 		}
 
 		renameCount, err := RestructInDir(path, r)

@@ -4,16 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/heckerman2077/renamer/restruct"
 )
 
 func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) {
-	// ensure path ends with os.PathSeperator
-	if path[len(path)-1] != os.PathSeparator {
-		path = fmt.Sprintf("%s%s", path, string(os.PathSeparator))
-	}
-
 	// to store the paths of subdirectories found
 	// recurse into them right before returning if --recursive flag is given
 	var subdirPaths []string
@@ -32,13 +28,13 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 				// file01.txt -> file01.md
 				// subdir/otherfile.txt -> subdir/otherfile.md
 				// file02.txt -> file02.md
-				subdirPaths = append(subdirPaths, fmt.Sprintf("%s%s", path, file.Name()))
+				subdirPaths = append(subdirPaths, filepath.Join(path, file.Name()))
 			}
 			continue
 		}
 
 		oldName := file.Name()
-		oldPath := fmt.Sprintf("%s%s", path, oldName)
+		oldPath := filepath.Join(path, oldName)
 
 		var metadata map[string]string
 		if MetadataEnabled {
@@ -65,18 +61,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 			// fatal error
 			return renameCount, err
 		}
-		newPath := fmt.Sprintf("%s%s", path, newName)
-
-		// QoL: do not print the prepending './' if present
-		// use oldPath, newPath when calling functions
-		// use oldPathPrint, newPathPrint when printing to stdout
-		oldPathPrint := oldPath
-		newPathPrint := newPath
-		if path[0] == '.' && path[1] == os.PathSeparator {
-			// if './' is present, remove it when printing
-			oldPathPrint = oldPath[2:]
-			newPathPrint = newPath[2:]
-		}
+		newPath := filepath.Join(path, newName)
 
 		// check if a file with newName already exists
 		exists, isDir, err := fileExistsIsDir(newPath)
@@ -85,16 +70,16 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 			return renameCount, err
 		}
 		if exists {
-			fmt.Printf("attempting rename: %s -> %s\n", oldPathPrint, newPathPrint)
+			fmt.Printf("attempting rename: %s -> %s\n", oldPath, newPath)
 			if isDir {
 				// is directory, not overwritable
-				fmt.Printf("but %s already exists and is a directory\n", newPathPrint)
+				fmt.Printf("but %s already exists and is a directory\n", newPath)
 				fmt.Println("skipping...")
 				continue
 			}
 
 			// is regular file, overwritable
-			fmt.Printf("but %s already exists\n", newPathPrint)
+			fmt.Printf("but %s already exists\n", newPath)
 			// TODO prompt for overwrite
 
 			fmt.Println("skipping...")
@@ -106,7 +91,7 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 
 		// only print preview if confirm flag not present
 		if !Confirm {
-			fmt.Printf("%s -> %s\n", oldPathPrint, newPathPrint)
+			fmt.Printf("%s -> %s\n", oldPath, newPath)
 			continue
 		}
 
