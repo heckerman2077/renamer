@@ -4,7 +4,10 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"path/filepath"
 
 	"github.com/heckerman2077/renamer/restruct"
@@ -57,7 +60,12 @@ Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]`,
 			path = filepath.Clean(args[2])
 		}
 
-		renameCount, err := RestructInDir(path, r)
+		fsys := os.DirFS(path)
+		readDirFsys, ok := fsys.(fs.ReadDirFS)
+		if !ok {
+			return errors.New("os.DirFS did not return a result implementing fs.ReadDirFS")
+		}
+		renameCount, err := RestructInDir(readDirFsys, path, r)
 		if err != nil {
 			return err
 		}

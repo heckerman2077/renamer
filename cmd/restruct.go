@@ -3,18 +3,19 @@ package cmd
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 
 	"github.com/heckerman2077/renamer/restruct"
 )
 
-func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) {
+func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (renameCount int, e error) {
 	// to store the paths of subdirectories found
 	// recurse into them right before returning if --recursive flag is given
 	var subdirPaths []string
 
-	files, err := os.ReadDir(path)
+	files, err := readDirFsys.ReadDir(path)
 	if err != nil {
 		return renameCount, err
 	}
@@ -115,7 +116,18 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 	if Recursive {
 		// recurse into subdirectories and add its renameCount
 		for _, subdirPath := range subdirPaths {
-			subdirRenameCount, err := RestructInDir(subdirPath, r)
+			// getting a sub filesystem for subdirectory
+			subFsys, err := fs.Sub(readDirFsys, subdirPath)
+			if err != nil {
+				return renameCount, err
+			}
+			// asserting the sub filesystem to be a fs.ReadDirFS type
+			readDirSubFsys, ok := subFsys.(fs.ReadDirFS)
+			if !ok {
+				return renameCount, errors.New("call to fs.Sub on a fs.ReadDirFS type did not return the same type")
+			}
+
+			subdirRenameCount, err := RestructInDir(readDirSubFsys, subdirPath, r)
 			renameCount += subdirRenameCount
 			if err != nil {
 				return renameCount, err
