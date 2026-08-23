@@ -40,14 +40,25 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		oldName := file.Name()
 		oldPath := fmt.Sprintf("%s%s", path, oldName)
 
-		metadata, err := getMetadata(oldPath)
-		if err != nil {
-			fmt.Printf("Error obtaining metadata for %s: %v", oldPath, err)
+		var metadata map[string]string
+		if MetadataEnabled {
+			metadata, err = getMetadata(oldPath)
+			if err != nil {
+				return renameCount, fmt.Errorf("error obtaining metadata for %s: %w", oldPath, err)
+			}
 		}
 
 		newName, err := r.RestructString(oldName, metadata)
 		if _, ok := errors.AsType[restruct.REMatchingError](err); ok {
 			// skip filesnames that do not fully match the regular expression
+			continue
+		}
+		if e, ok := errors.AsType[restruct.ExpandValueNotFoundError](err); ok {
+			if !MetadataEnabled {
+				return renameCount, fmt.Errorf("%w, run renamer with --metadata flag to enable metadata", e)
+			}
+
+			fmt.Printf("Expand value for {%s} not found, skipping...\n", e.ExpandKey)
 			continue
 		}
 		if err != nil {

@@ -12,8 +12,9 @@ import (
 )
 
 var (
-	Confirm   bool
-	Recursive bool
+	Confirm         bool
+	Recursive       bool
+	MetadataEnabled bool
 )
 
 // restructCmd represents the restruct command
@@ -86,4 +87,5 @@ func init() {
 	// restructCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 	rootCmd.PersistentFlags().BoolVarP(&Recursive, "recursive", "r", false, "apply rename operation recursively")
 	rootCmd.PersistentFlags().BoolVar(&Confirm, "confirm", false, "confirm rename operation")
+	rootCmd.PersistentFlags().BoolVarP(&MetadataEnabled, "metadata", "m", false, "enable metadata to be used in rename template")
 }
