@@ -116,18 +116,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 	if Recursive {
 		// recurse into subdirectories and add its renameCount
 		for _, subdirPath := range subdirPaths {
-			// getting a sub filesystem for subdirectory
-			subFsys, err := fs.Sub(readDirFsys, subdirPath)
-			if err != nil {
-				return renameCount, err
-			}
-			// asserting the sub filesystem to be a fs.ReadDirFS type
-			readDirSubFsys, ok := subFsys.(fs.ReadDirFS)
-			if !ok {
-				return renameCount, errors.New("call to fs.Sub on a fs.ReadDirFS type did not return the same type")
-			}
-
-			subdirRenameCount, err := RestructInDir(readDirSubFsys, subdirPath, r)
+			subdirRenameCount, err := RestructInDir(readDirFsys, subdirPath, r)
 			renameCount += subdirRenameCount
 			if err != nil {
 				return renameCount, err
