@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -40,13 +41,12 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 		oldPath := fmt.Sprintf("%s%s", path, oldName)
 
 		metadata, err := getMetadata(oldPath)
-		if e, ok := err.(restruct.ExpandValueNotFoundError); ok {
-			fmt.Printf("skipping %s: {%s} expand value not found\n", oldName, e.ExpandKey)
-			continue
+		if err != nil {
+			fmt.Printf("Error obtaining metadata for %s: %v", oldPath, err)
 		}
 
 		newName, err := r.RestructString(oldName, metadata)
-		if _, ok := err.(restruct.REMatchingError); ok {
+		if _, ok := errors.AsType[restruct.REMatchingError](err); ok {
 			// skip filesnames that do not fully match the regular expression
 			continue
 		}
