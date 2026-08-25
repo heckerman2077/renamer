@@ -30,7 +30,11 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 				// file02.txt -> file02.md
 				subdirPaths = append(subdirPaths, filepath.Join(path, file.Name()))
 			}
-			continue
+
+			// if --include-directories flag is not provided, skip to the next DirEntry, do not rename a directory
+			if !IncludeDirectories {
+				continue
+			}
 		}
 
 		oldName := file.Name()
