@@ -95,6 +95,13 @@ func RestructInDir(path string, r restruct.Restruct) (renameCount int, e error) 
 
 		// only print preview if confirm flag not present
 		if !Confirm {
+			// indicate if the entry is a directory
+			if file.IsDir() {
+				fmt.Print("d   ")
+			} else {
+				fmt.Print("    ")
+			}
+
 			fmt.Printf("%s -> %s\n", oldPath, newPath)
 			continue
 		}
