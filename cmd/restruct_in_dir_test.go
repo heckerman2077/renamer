@@ -16,6 +16,7 @@ func TestRestructInDirHappy(t *testing.T) {
 		reString            string
 		template            string
 		inputFsys           fs.ReadDirFS
+		flags               restructFlags
 		expectedOutput      string
 		expectedRenameCount int
 	}{
@@ -28,6 +29,7 @@ func TestRestructInDirHappy(t *testing.T) {
 				"note02.txt": &fstest.MapFile{},
 				"note03.txt": &fstest.MapFile{},
 			},
+			flags: restructFlags{},
 			expectedOutput: `    'note01.txt' -> 'my_notes_01.txt'
     'note02.txt' -> 'my_notes_02.txt'
     'note03.txt' -> 'my_notes_03.txt'
@@ -52,7 +54,7 @@ func TestRestructInDirHappy(t *testing.T) {
 		}
 		os.Stdout = wPipe
 
-		actualRenameCount, err := RestructInDir(testCase.inputFsys, testCase.path, r)
+		actualRenameCount, err := RestructInDir(testCase.flags, testCase.inputFsys, testCase.path, r)
 
 		os.Stdout = stdout
 		if err := wPipe.Close(); err != nil {

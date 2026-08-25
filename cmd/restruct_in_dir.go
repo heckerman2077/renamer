@@ -10,7 +10,7 @@ import (
 	"github.com/heckerman2077/renamer/restruct"
 )
 
-func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (renameCount int, e error) {
+func RestructInDir(flags restructFlags, readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (renameCount int, e error) {
 	// to store the paths of subdirectories found
 	// recurse into them right before returning if --recursive flag is given
 	var subdirPaths []string
@@ -22,7 +22,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 
 	for _, file := range files {
 		if file.IsDir() {
-			if Recursive {
+			if flags.recursive {
 				// storing the paths of directories but not recursing right here
 				// a QoL thing so you don't get a subdirectory rename in the middle of regular files
 				// to avoid stuff like this:
@@ -33,7 +33,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 			}
 
 			// if --include-directories flag is not provided, skip to the next DirEntry, do not rename a directory
-			if !IncludeDirectories {
+			if !flags.includeDirectories {
 				continue
 			}
 		}
@@ -42,7 +42,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 		oldPath := filepath.Join(path, oldName)
 
 		var metadata map[string]string
-		if MetadataEnabled {
+		if flags.metadataEnabled {
 			metadata, err = getMetadata(oldPath)
 			if err != nil {
 				return renameCount, fmt.Errorf("error obtaining metadata for '%s': %w", oldPath, err)
@@ -55,7 +55,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 			continue
 		}
 		if e, ok := errors.AsType[restruct.ExpandValueNotFoundError](err); ok {
-			if !MetadataEnabled {
+			if !flags.metadataEnabled {
 				return renameCount, fmt.Errorf("%w, run renamer with --metadata flag to enable metadata", e)
 			}
 
@@ -95,7 +95,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 		renameCount++
 
 		// only print preview if confirm flag not present
-		if !Confirm {
+		if !flags.confirm {
 			// indicate if the entry is a directory
 			if file.IsDir() {
 				fmt.Print("d   ")
@@ -113,10 +113,10 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 		}
 	}
 
-	if Recursive {
+	if flags.recursive {
 		// recurse into subdirectories and add its renameCount
 		for _, subdirPath := range subdirPaths {
-			subdirRenameCount, err := RestructInDir(readDirFsys, subdirPath, r)
+			subdirRenameCount, err := RestructInDir(flags, readDirFsys, subdirPath, r)
 			renameCount += subdirRenameCount
 			if err != nil {
 				return renameCount, err

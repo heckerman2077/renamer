@@ -15,12 +15,14 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var (
-	Confirm            bool
-	Recursive          bool
-	MetadataEnabled    bool
-	IncludeDirectories bool
-)
+type restructFlags struct {
+	confirm            bool
+	recursive          bool
+	metadataEnabled    bool
+	includeDirectories bool
+}
+
+var flags restructFlags
 
 // restructCmd represents the restruct command
 var restructCmd = &cobra.Command{
@@ -45,7 +47,7 @@ Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]`,
 			return err
 		}
 
-		if !Confirm {
+		if !flags.confirm {
 			fmt.Println()
 			fmt.Println("--------------- Renamer Preview ---------------")
 			fmt.Println("-------------- Command: restruct --------------")
@@ -65,13 +67,13 @@ Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]`,
 		if !ok {
 			return errors.New("os.DirFS did not return a result implementing fs.ReadDirFS")
 		}
-		renameCount, err := RestructInDir(readDirFsys, path, r)
+		renameCount, err := RestructInDir(flags, readDirFsys, path, r)
 		if err != nil {
 			return err
 		}
 
 		fmt.Println()
-		if !Confirm {
+		if !flags.confirm {
 			fmt.Printf("Files to be renamed: %d\n", renameCount)
 			fmt.Println("--------------- End of Preview ---------------")
 			fmt.Println("Run renamer again with the --confirm flag to apply the rename")
@@ -95,8 +97,8 @@ func init() {
 	// Cobra supports local flags which will only run when this command
 	// is called directly, e.g.:
 	// restructCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
-	rootCmd.PersistentFlags().BoolVarP(&Recursive, "recursive", "r", false, "apply rename operation recursively")
-	rootCmd.PersistentFlags().BoolVarP(&Confirm, "confirm", "c", false, "confirm rename operation")
-	rootCmd.PersistentFlags().BoolVarP(&MetadataEnabled, "metadata", "m", false, "enable metadata to be used in rename template")
-	rootCmd.PersistentFlags().BoolVarP(&IncludeDirectories, "include-directories", "d", false, "include directories when renaming")
+	rootCmd.PersistentFlags().BoolVarP(&flags.confirm, "confirm", "c", false, "confirm rename operation")
+	rootCmd.PersistentFlags().BoolVarP(&flags.includeDirectories, "include-directories", "d", false, "include directories when renaming")
+	rootCmd.PersistentFlags().BoolVarP(&flags.metadataEnabled, "metadata", "m", false, "enable metadata to be used in rename template")
+	rootCmd.PersistentFlags().BoolVarP(&flags.recursive, "recursive", "r", false, "apply rename operation recursively")
 }
