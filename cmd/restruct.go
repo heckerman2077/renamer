@@ -45,7 +45,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 		if MetadataEnabled {
 			metadata, err = getMetadata(oldPath)
 			if err != nil {
-				return renameCount, fmt.Errorf("error obtaining metadata for %s: %w", oldPath, err)
+				return renameCount, fmt.Errorf("error obtaining metadata for '%s': %w", oldPath, err)
 			}
 		}
 
@@ -75,16 +75,16 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 			return renameCount, err
 		}
 		if exists {
-			fmt.Printf("attempting rename: %s -> %s\n", oldPath, newPath)
+			fmt.Printf("attempting rename: '%s' -> '%s'\n", oldPath, newPath)
 			if isDir {
 				// is directory, not overwritable
-				fmt.Printf("but %s already exists and is a directory\n", newPath)
+				fmt.Printf("but '%s' already exists and is a directory\n", newPath)
 				fmt.Println("skipping...")
 				continue
 			}
 
 			// is regular file, overwritable
-			fmt.Printf("but %s already exists\n", newPath)
+			fmt.Printf("but '%s' already exists\n", newPath)
 			// TODO prompt for overwrite
 
 			fmt.Println("skipping...")
@@ -103,7 +103,7 @@ func RestructInDir(readDirFsys fs.ReadDirFS, path string, r restruct.Restruct) (
 				fmt.Print("    ")
 			}
 
-			fmt.Printf("%s -> %s\n", oldPath, newPath)
+			fmt.Printf("'%s' -> '%s'\n", oldPath, newPath)
 			continue
 		}
 
