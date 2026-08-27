@@ -32,7 +32,8 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 
 			// argument to WriteString is the concrete string value of the capture group
 			// for details of what this is doing, check the go stdlib regexp package FindStringSubmatchIndex function
-			builder.WriteString(input[matches[2*captureGroupIndex]:matches[2*captureGroupIndex+1]])
+			expandedValue := input[matches[2*captureGroupIndex]:matches[2*captureGroupIndex+1]]
+			builder.WriteString(applyOptions(expandedValue, elem.expandOpts))
 			// builder.WriteString(matches[captureGroupIndex])
 		}
 
@@ -43,7 +44,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 			if expandValues != nil {
 				expandedValue, ok := expandValues[elem.value]
 				if ok {
-					builder.WriteString(expandedValue)
+					builder.WriteString(applyOptions(expandedValue, elem.expandOpts))
 					continue
 				}
 			}
@@ -54,7 +55,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 
 		// elem.parsedType <= -1
 		// this template value is a fixed string
-		builder.WriteString(elem.value)
+		builder.WriteString(applyOptions(elem.value, elem.expandOpts))
 	}
 	return builder.String(), nil
 }

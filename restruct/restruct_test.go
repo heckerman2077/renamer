@@ -46,6 +46,34 @@ func TestRestructHappy(t *testing.T) {
 			expandValues:   nil,
 			expectedOutput: "prepend_something_notes01.txt",
 		},
+		"offset option": {
+			reString:       `(.*)(\d\d).*`,
+			template:       "{1}_{2:o+1}.md",
+			input:          "notes01.txt",
+			expandValues:   nil,
+			expectedOutput: "notes_2.md",
+		},
+		"padding option": {
+			reString:       `(.*)(\d\d).*`,
+			template:       "{1}_{2:pad=3}.md",
+			input:          "notes01.txt",
+			expandValues:   nil,
+			expectedOutput: "notes_001.md",
+		},
+		"both offset and padding option": {
+			reString:       `(.*)(\d\d).*`,
+			template:       "{1}_{2:o+11:pad=3}.md",
+			input:          "notes01.txt",
+			expandValues:   nil,
+			expectedOutput: "notes_012.md",
+		},
+		"offset and padding option does nothing when the expand value is not numeric": {
+			reString:       `(.*)(\..*)`,
+			template:       "{1:o+11:pad=3}{2}",
+			input:          "mynote.txt",
+			expandValues:   nil,
+			expectedOutput: "mynote.txt",
+		},
 	}
 
 	for name, testCase := range testCases {
