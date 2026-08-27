@@ -21,11 +21,33 @@ type parsedTemplateElem struct {
 	value      string
 	parsedType int
 
-	// a planned feature to augment the expanded value
-	// do stuff like simple arithmetic on numeric values
-	// have not fully decided on the syntax, but the basic structure is a list of colon ':' delimited list
-	// e.g. {val_to_expand:augment1:augment2}
-	// augments []string
+	// below are options for expand values
+	// the syntax is {key:option1:option2...}
+	expandOpts expandOptions
+}
+
+// simple operations on expand values
+type expandOptions struct {
+	// offset is the numeric value to add to the expand value
+	// a negative value here will act as a subtraction operation
+	// option syntax: {key:o[number]}
+	// 'o' for offset
+	// or you can think of 'o' as a variable holding your expand value
+	// e.g. if {key} expands to 5:
+	//      {key:o+1} -> 6
+	//      {key:o-2} -> 3
+	//      {key:o-7} -> -2
+	offset int
+
+	// will pad the expand value to at least this length
+	// option syntax: {key:pad[number]}
+	// e.g. {key:pad=3}
+	// {key}  {key:pad=3}
+	// 1         001
+	// 10        010
+	// 100       100
+	// 1000      1000
+	padToLength int
 }
 
 // parseTemplate splits the template into a slice of strings based on braces (not escaped with backslash)
@@ -62,7 +84,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 			// append the accumulated string if it is not empty
 			if builder.Len() != 0 {
 				// parsedType < -1: template string literal
-				parsedTemplate = append(parsedTemplate, parsedTemplateElem{builder.String(), -2})
+				parsedTemplate = append(parsedTemplate, parsedTemplateElem{value: builder.String(), parsedType: -2})
 				builder.Reset()
 			}
 			withinBraces = true
@@ -81,6 +103,9 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 				}
 				parsedTemplate = append(parsedTemplate, elem)
 				builder.Reset()
+			} else {
+				// empty braces
+				return nil, errors.New("invalid syntax: empty braces '{}'")
 			}
 			withinBraces = false
 			continue
@@ -95,7 +120,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 	}
 	if builder.Len() != 0 {
 		// the template is terminated with a template string literal
-		parsedTemplate = append(parsedTemplate, parsedTemplateElem{builder.String(), -2})
+		parsedTemplate = append(parsedTemplate, parsedTemplateElem{value: builder.String(), parsedType: -2})
 		builder.Reset()
 	}
 	return parsedTemplate, nil
@@ -104,10 +129,20 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 // input is the string value within braces
 // this function parses it and returns the corresponding parsedTemplateElem
 func parseExpandedString(s string) (parsedTemplateElem, error) {
-	captureGroupIndex, err := strconv.Atoi(s)
+	if len(s) == 0 {
+		return parsedTemplateElem{}, errors.New("invalid syntax: empty braces '{}'")
+	}
+
+	// check of expand options {key:option1:option2...}
+	key, expandOpts, err := parseExpandOptions(s)
+	if err != nil {
+		return parsedTemplateElem{}, err
+	}
+
+	captureGroupIndex, err := strconv.Atoi(key)
 	if err != nil {
 		// element non-numeric, which is a non-capture group expanded string
-		return parsedTemplateElem{s, -1}, nil
+		return parsedTemplateElem{key, -1, expandOpts}, nil
 	}
 
 	if captureGroupIndex < 0 {
@@ -115,5 +150,44 @@ func parseExpandedString(s string) (parsedTemplateElem, error) {
 	}
 
 	// element is numeric, which references a capture group
-	return parsedTemplateElem{"", captureGroupIndex}, nil
+	return parsedTemplateElem{"", captureGroupIndex, expandOpts}, nil
+}
+
+// argument s must not be the empty string ""
+func parseExpandOptions(s string) (key string, expandOpts expandOptions, err error) {
+	splits := strings.Split(s, ":")
+	// should always return at least the key
+	key = splits[0]
+
+	if len(splits) == 1 {
+		// no options provided
+		return key, expandOptions{}, nil
+	}
+
+	// the option string must be ascii characters so direct byte indexing is used instead of counting codepoints
+	for _, option := range splits[1:] {
+		if len(option) > 2 && (option[:2] == "o+" || option[:2] == "o-") {
+			// offset option
+			offset, err := strconv.Atoi(option[1:])
+			if err != nil {
+				return "", expandOptions{}, fmt.Errorf("{%s} error parsing expand option '%s': cannot convert to integer", s, option)
+			}
+			expandOpts.offset = offset
+
+		} else if len(option) > 4 && option[:4] == "pad=" {
+			// padding option
+			padToLength, err := strconv.Atoi(option[4:])
+			if err == nil && padToLength < 1 {
+				return "", expandOptions{}, fmt.Errorf("{%s} option '%s': pad length must be positive", s, option)
+			}
+			if err != nil {
+				return "", expandOptions{}, fmt.Errorf("{%s} error parsing expand option '%s': cannot convert to integer", s, option)
+			}
+			expandOpts.padToLength = padToLength
+		} else {
+			return "", expandOptions{}, fmt.Errorf("{%s} unknown option: '%s'", s, option)
+		}
+	}
+
+	return key, expandOpts, nil
 }
