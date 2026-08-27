@@ -70,25 +70,25 @@ func TestHappyParseTemplate(t *testing.T) {
 		"offset option": {
 			input: "{hi:o+1}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{offset: 1}},
+				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, offset: 1}},
 			},
 		},
 		"offset option subtract": {
 			input: "{hi:o-1}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{offset: -1}},
+				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, offset: -1}},
 			},
 		},
 		"padding option": {
 			input: "{hi:pad=3}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{padToLength: 3}},
+				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, padToLength: 3}},
 			},
 		},
 		"multiple options in one expand value": {
 			input: "{hi:o+2:pad=3}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{offset: 2, padToLength: 3}},
+				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, offset: 2, padToLength: 3}},
 			},
 		},
 	}

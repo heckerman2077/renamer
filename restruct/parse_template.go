@@ -28,6 +28,9 @@ type parsedTemplateElem struct {
 
 // simple operations on expand values
 type expandOptions struct {
+	// indicates if any option is set
+	set bool
+
 	// offset is the numeric value to add to the expand value
 	// a negative value here will act as a subtraction operation
 	// option syntax: {key:o[number]}
@@ -164,6 +167,7 @@ func parseExpandOptions(s string) (key string, expandOpts expandOptions, err err
 		return key, expandOptions{}, nil
 	}
 
+	expandOpts.set = true
 	// the option string must be ascii characters so direct byte indexing is used instead of counting codepoints
 	for _, option := range splits[1:] {
 		if len(option) > 2 && (option[:2] == "o+" || option[:2] == "o-") {
