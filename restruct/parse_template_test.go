@@ -68,13 +68,13 @@ func TestHappyParseTemplate(t *testing.T) {
 			},
 		},
 		"offset option": {
-			input: "{hi:o+1}",
+			input: "{hi:offset=1}",
 			expectedParsedTemplate: []parsedTemplateElem{
 				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, offset: 1}},
 			},
 		},
 		"offset option subtract": {
-			input: "{hi:o-1}",
+			input: "{hi:offset=-1}",
 			expectedParsedTemplate: []parsedTemplateElem{
 				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, offset: -1}},
 			},
@@ -86,7 +86,7 @@ func TestHappyParseTemplate(t *testing.T) {
 			},
 		},
 		"multiple options in one expand value": {
-			input: "{hi:o+2:pad=3}",
+			input: "{hi:offset=2:pad=3}",
 			expectedParsedTemplate: []parsedTemplateElem{
 				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, offset: 2, padToLength: 3}},
 			},
@@ -154,8 +154,8 @@ func TestSadParseTemplate(t *testing.T) {
 			expectedErrorMessage: "{hi:unknown} unknown option: 'unknown'",
 		},
 		"offset option non-numeric": {
-			input:                "{hi:o+word}",
-			expectedErrorMessage: "{hi:o+word} error parsing expand option 'o+word': cannot convert to integer",
+			input:                "{hi:offset=word}",
+			expectedErrorMessage: "{hi:offset=word} error parsing expand option 'offset=word': cannot convert to integer",
 		},
 		"padding option non-numeric": {
 			input:                "{hi:pad=word}",

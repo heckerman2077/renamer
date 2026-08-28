@@ -40,13 +40,11 @@ type expandOptions struct {
 
 	// offset is the numeric value to add to the expand value
 	// a negative value here will act as a subtraction operation
-	// option syntax: {key:o[number]}
-	// 'o' for offset
-	// or you can think of 'o' as a variable holding your expand value
+	// option syntax: {key:offset=[number]}
 	// e.g. if {key} expands to 5:
-	//      {key:o+1} -> 6
-	//      {key:o-2} -> 3
-	//      {key:o-7} -> -2
+	//      {key:offset=1}  -> 6
+	//      {key:offset=-2} -> 3
+	//      {key:offset=-7} -> -2
 	offset int
 
 	// will pad the expand value to at least this length
@@ -177,9 +175,9 @@ func parseExpandOptions(s string) (key string, expandOpts expandOptions, err err
 	expandOpts.set = true
 	// the option string must be ascii characters so direct byte indexing is used instead of counting codepoints
 	for _, option := range splits[1:] {
-		if len(option) > 2 && (option[:2] == "o+" || option[:2] == "o-") {
+		if len(option) > 7 && option[:7] == "offset=" {
 			// offset option
-			offset, err := strconv.Atoi(option[1:])
+			offset, err := strconv.Atoi(option[7:])
 			if err != nil {
 				return "", expandOptions{}, fmt.Errorf("{%s} error parsing expand option '%s': cannot convert to integer", s, option)
 			}

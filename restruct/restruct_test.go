@@ -48,7 +48,7 @@ func TestRestructHappy(t *testing.T) {
 		},
 		"offset option": {
 			reString:       `(.*)(\d\d).*`,
-			template:       "{1}_{2:o+1}.md",
+			template:       "{1}_{2:offset=1}.md",
 			input:          "notes01.txt",
 			expandValues:   nil,
 			expectedOutput: "notes_2.md",
@@ -62,14 +62,14 @@ func TestRestructHappy(t *testing.T) {
 		},
 		"both offset and padding option": {
 			reString:       `(.*)(\d\d).*`,
-			template:       "{1}_{2:o+11:pad=3}.md",
+			template:       "{1}_{2:offset=11:pad=3}.md",
 			input:          "notes01.txt",
 			expandValues:   nil,
 			expectedOutput: "notes_012.md",
 		},
 		"offset and padding option does nothing when the expand value is not numeric": {
 			reString:       `(.*)(\..*)`,
-			template:       "{1:o+11:pad=3}{2}",
+			template:       "{1:offset=11:pad=3}{2}",
 			input:          "mynote.txt",
 			expandValues:   nil,
 			expectedOutput: "mynote.txt",
@@ -151,10 +151,10 @@ func TestRestructSad(t *testing.T) {
 			t.Fail()
 		}
 		_, err = r.RestructString(testCase.input, testCase.expandValues)
-		if err.Error() != testCase.expectedErrorMessage {
+		if err == nil || err.Error() != testCase.expectedErrorMessage {
 			t.Logf("test %s: should get error\n", name)
 			t.Logf("expected: %s\n", testCase.expectedErrorMessage)
-			t.Logf("got: %s\n", err.Error())
+			t.Logf("got: %v\n", err)
 			t.Fail()
 		}
 	}
