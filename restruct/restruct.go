@@ -21,11 +21,11 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 	maxCaptureGroup := len(matches)/2 - 1
 
 	for _, elem := range r.parsedTemplate {
-		if elem.parsedType >= 0 {
+		if elem.elemType >= 0 {
 			// expand to capture group
 			// capture group number is stored in parsedTemplateElem.parsedType
 
-			captureGroupIndex := elem.parsedType
+			captureGroupIndex := int(elem.elemType)
 			if captureGroupIndex > maxCaptureGroup {
 				return "", fmt.Errorf("this capture group is invalid: {%d}, valid bounds: minimum = 0, maximum = %d", captureGroupIndex, maxCaptureGroup)
 			}
@@ -37,7 +37,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 			// builder.WriteString(matches[captureGroupIndex])
 		}
 
-		if elem.parsedType == -1 {
+		if elem.elemType == expanded {
 			// this is a non-capture group expanded value
 			// first check if there is a corresponding value in expandValues map[string]string
 			// this can override capture groups
@@ -53,7 +53,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 			return "", ExpandValueNotFoundError{elem.value}
 		}
 
-		// elem.parsedType <= -1
+		// elem.parsedType == literal
 		// this template value is a fixed string
 		builder.WriteString(applyOptions(elem.value, elem.expandOpts))
 	}

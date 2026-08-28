@@ -13,12 +13,12 @@ func TestHappyParseTemplate(t *testing.T) {
 		"basic": {
 			input: "first{2}third{4}fifth{end}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "first", parsedType: -2},
-				{value: "", parsedType: 2},
-				{value: "third", parsedType: -2},
-				{value: "", parsedType: 4},
-				{value: "fifth", parsedType: -2},
-				{value: "end", parsedType: -1},
+				{value: "first", elemType: literal},
+				{value: "", elemType: 2},
+				{value: "third", elemType: literal},
+				{value: "", elemType: 4},
+				{value: "fifth", elemType: literal},
+				{value: "end", elemType: expanded},
 			},
 		},
 		"empty": {
@@ -28,30 +28,30 @@ func TestHappyParseTemplate(t *testing.T) {
 		"only expanded part": {
 			input: "{1}{2}{3}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "", parsedType: 1},
-				{value: "", parsedType: 2},
-				{value: "", parsedType: 3},
+				{value: "", elemType: 1},
+				{value: "", elemType: 2},
+				{value: "", elemType: 3},
 			},
 		},
 		"only fixed part": {
 			// probably wouldn't want this as real input for renamer but anyway
 			input: "something",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "something", parsedType: -2},
+				{value: "something", elemType: literal},
 			},
 		},
 		"escaping backslashes": {
 			input: `\\{\\}`,
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: `\`, parsedType: -2},
-				{value: `\`, parsedType: -1},
+				{value: `\`, elemType: literal},
+				{value: `\`, elemType: expanded},
 			},
 		},
 		"escaping braces": {
 			input: `\{this is escaped\}{\{this is also escaped but within braces\}}`,
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "{this is escaped}", parsedType: -2},
-				{value: "{this is also escaped but within braces}", parsedType: -1},
+				{value: "{this is escaped}", elemType: literal},
+				{value: "{this is also escaped but within braces}", elemType: expanded},
 			},
 		},
 		"any character after a single backslash should be treated literally": {
@@ -59,36 +59,36 @@ func TestHappyParseTemplate(t *testing.T) {
 			// this means you can put single backslahes before regular characters and the backslash will be ignored
 			input: `\f\ir\st{\2}th\ird{4}f\i\fth{e\nd}`,
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "first", parsedType: -2},
-				{value: "", parsedType: 2},
-				{value: "third", parsedType: -2},
-				{value: "", parsedType: 4},
-				{value: "fifth", parsedType: -2},
-				{value: "end", parsedType: -1},
+				{value: "first", elemType: literal},
+				{value: "", elemType: 2},
+				{value: "third", elemType: literal},
+				{value: "", elemType: 4},
+				{value: "fifth", elemType: literal},
+				{value: "end", elemType: expanded},
 			},
 		},
 		"offset option": {
 			input: "{hi:o+1}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, offset: 1}},
+				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, offset: 1}},
 			},
 		},
 		"offset option subtract": {
 			input: "{hi:o-1}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, offset: -1}},
+				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, offset: -1}},
 			},
 		},
 		"padding option": {
 			input: "{hi:pad=3}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, padToLength: 3}},
+				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, padToLength: 3}},
 			},
 		},
 		"multiple options in one expand value": {
 			input: "{hi:o+2:pad=3}",
 			expectedParsedTemplate: []parsedTemplateElem{
-				{value: "hi", parsedType: -1, expandOpts: expandOptions{set: true, offset: 2, padToLength: 3}},
+				{value: "hi", elemType: expanded, expandOpts: expandOptions{set: true, offset: 2, padToLength: 3}},
 			},
 		},
 	}

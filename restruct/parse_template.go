@@ -15,11 +15,18 @@ import (
 //	e.g. if parsedType == 3, this template element should be expanded to capture group 3
 //	in this case, the value member of this struct will be the empty string "", as there is no point in storing "3"
 //
-// parsedType == -1: indicates that this element should be expanded, the expansion should be handled by the Restruct.RestructString method
-// parsedType < -1: indicates that this element is a literal string in the template, and should not be expanded
+// parsedType == expanded: indicates that this element should be expanded, the expansion should be handled by the Restruct.RestructString method
+// parsedType == literal: indicates that this element is a literal string in the template, and should not be expanded
+type parsedType int
+
+const (
+	expanded parsedType = -1
+	literal  parsedType = -2
+)
+
 type parsedTemplateElem struct {
-	value      string
-	parsedType int
+	value    string
+	elemType parsedType
 
 	// below are options for expand values
 	// the syntax is {key:option1:option2...}
@@ -87,7 +94,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 			// append the accumulated string if it is not empty
 			if builder.Len() != 0 {
 				// parsedType < -1: template string literal
-				parsedTemplate = append(parsedTemplate, parsedTemplateElem{value: builder.String(), parsedType: -2})
+				parsedTemplate = append(parsedTemplate, parsedTemplateElem{value: builder.String(), elemType: literal})
 				builder.Reset()
 			}
 			withinBraces = true
@@ -123,7 +130,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 	}
 	if builder.Len() != 0 {
 		// the template is terminated with a template string literal
-		parsedTemplate = append(parsedTemplate, parsedTemplateElem{value: builder.String(), parsedType: -2})
+		parsedTemplate = append(parsedTemplate, parsedTemplateElem{value: builder.String(), elemType: literal})
 		builder.Reset()
 	}
 	return parsedTemplate, nil
@@ -145,7 +152,7 @@ func parseExpandedString(s string) (parsedTemplateElem, error) {
 	captureGroupIndex, err := strconv.Atoi(key)
 	if err != nil {
 		// element non-numeric, which is a non-capture group expanded string
-		return parsedTemplateElem{key, -1, expandOpts}, nil
+		return parsedTemplateElem{value: key, elemType: expanded, expandOpts: expandOpts}, nil
 	}
 
 	if captureGroupIndex < 0 {
@@ -153,7 +160,7 @@ func parseExpandedString(s string) (parsedTemplateElem, error) {
 	}
 
 	// element is numeric, which references a capture group
-	return parsedTemplateElem{"", captureGroupIndex, expandOpts}, nil
+	return parsedTemplateElem{value: "", elemType: parsedType(captureGroupIndex), expandOpts: expandOpts}, nil
 }
 
 // argument s must not be the empty string ""
