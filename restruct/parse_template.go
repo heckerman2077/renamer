@@ -1,8 +1,6 @@
 package restruct
 
 import (
-	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 )
@@ -86,7 +84,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 		// returns immediately if invalid syntax is detected, like '{{}'
 		if runeValue == '{' {
 			if withinBraces {
-				return nil, errors.New("invalid syntax: second '{' without closing '}'")
+				return nil, errSyntaxDoubleOpeningBraces
 			}
 			// end of string outside braces, i.e. template string literal
 			// append the accumulated string if it is not empty
@@ -100,7 +98,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 		}
 		if runeValue == '}' {
 			if !withinBraces {
-				return nil, errors.New("invalid syntax: encountered '}' without opening '{'")
+				return nil, errSyntaxClosingBraceWithoutOpen
 			}
 			// end of string within braces
 			// append the accumulated string if it is not empty
@@ -113,7 +111,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 				builder.Reset()
 			} else {
 				// empty braces
-				return nil, errors.New("invalid syntax: empty braces '{}'")
+				return nil, errSyntaxEmptyBraces
 			}
 			withinBraces = false
 			continue
@@ -124,7 +122,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 
 	if withinBraces {
 		// withBraces being true here means that there is an opening '{' not closed
-		return nil, errors.New("invalid syntax: missing closing '}'")
+		return nil, errSyntaxMissingClosingBrace
 	}
 	if builder.Len() != 0 {
 		// the template is terminated with a template string literal
@@ -138,7 +136,7 @@ func parseTemplate(template string) (parsedTemplate []parsedTemplateElem, e erro
 // this function parses it and returns the corresponding parsedTemplateElem
 func parseExpandedString(s string) (parsedTemplateElem, error) {
 	if len(s) == 0 {
-		return parsedTemplateElem{}, errors.New("invalid syntax: empty braces '{}'")
+		return parsedTemplateElem{}, errSyntaxEmptyBraces
 	}
 
 	// check of expand options {key:option1:option2...}
@@ -154,7 +152,7 @@ func parseExpandedString(s string) (parsedTemplateElem, error) {
 	}
 
 	if captureGroupIndex < 0 {
-		return parsedTemplateElem{}, fmt.Errorf("invalid syntax: negative capture group reference {%d}", captureGroupIndex)
+		return parsedTemplateElem{}, errNegativeCaptureGroup{captureGroupIndex}
 	}
 
 	// element is numeric, which references a capture group
@@ -179,7 +177,7 @@ func parseExpandOptions(s string) (key string, expandOpts expandOptions, err err
 			// offset option
 			offset, err := strconv.Atoi(option[7:])
 			if err != nil {
-				return "", expandOptions{}, fmt.Errorf("{%s} error parsing expand option '%s': cannot convert to integer", s, option)
+				return "", expandOptions{}, errOptionArgNonNumeric{s, option}
 			}
 			expandOpts.offset = offset
 
@@ -187,14 +185,14 @@ func parseExpandOptions(s string) (key string, expandOpts expandOptions, err err
 			// padding option
 			padToLength, err := strconv.Atoi(option[4:])
 			if err == nil && padToLength < 1 {
-				return "", expandOptions{}, fmt.Errorf("{%s} option '%s': pad length must be positive", s, option)
+				return "", expandOptions{}, errOptionNonPositivePad{s, option}
 			}
 			if err != nil {
-				return "", expandOptions{}, fmt.Errorf("{%s} error parsing expand option '%s': cannot convert to integer", s, option)
+				return "", expandOptions{}, errOptionArgNonNumeric{s, option}
 			}
 			expandOpts.padToLength = padToLength
 		} else {
-			return "", expandOptions{}, fmt.Errorf("{%s} unknown option: '%s'", s, option)
+			return "", expandOptions{}, errOptionUnknown{s, option}
 		}
 	}
 

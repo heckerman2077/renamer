@@ -6,21 +6,37 @@ import "fmt"
 // and may choose to handle accordingly, see the specific errors for details fo each one
 // other errors returned in this package are fatal errors, its caller should abort immediately in most cases
 
-// REMatchingError indicates that the regular expression cannot fully match the input string
-type REMatchingError struct {
-	re    string
-	input string
+// ErrREMatching indicates that the regular expression cannot fully match the input string
+type ErrREMatching struct {
+	RE    string
+	Input string
 }
 
-func (e REMatchingError) Error() string {
-	return fmt.Sprintf("the regular expression %s does not fully match input string: %s", e.re, e.input)
+func (e ErrREMatching) Error() string {
+	return fmt.Sprintf("error: the regular expression '%s' does not fully match input string: '%s'", e.RE, e.Input)
 }
 
-// ExpandValueNotFoundError indicates that the expand value in the template cannot be found
-type ExpandValueNotFoundError struct {
-	ExpandKey string
+type ErrExpandValueNotFound struct {
+	ExpandStr string
 }
 
-func (e ExpandValueNotFoundError) Error() string {
-	return fmt.Sprintf("{%s} expand value not found", e.ExpandKey)
+func (e ErrExpandValueNotFound) Error() string {
+	return fmt.Sprintf("error: expand value for {%s} not found", e.ExpandStr)
+}
+
+type ErrExpandValueMapIsNil struct {
+	ExpandStr string
+}
+
+func (e ErrExpandValueMapIsNil) Error() string {
+	return fmt.Sprintf("error: attempted to expand {%s}, but the provided expandValues map is nil", e.ExpandStr)
+}
+
+type ErrCaptureGroupIndexOutOfBounds struct {
+	CaptureGroupIndex int
+	UpperBound        int
+}
+
+func (e ErrCaptureGroupIndexOutOfBounds) Error() string {
+	return fmt.Sprintf("error: capture group index {%d} is out of bounds, valid bounds: [0, %d] inclusive", e.CaptureGroupIndex, e.UpperBound)
 }

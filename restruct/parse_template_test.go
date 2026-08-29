@@ -110,69 +110,69 @@ func TestHappyParseTemplate(t *testing.T) {
 
 func TestSadParseTemplate(t *testing.T) {
 	testCases := map[string]struct {
-		input                string
-		expectedErrorMessage string
+		input         string
+		expectedError error
 	}{
 		"only opening brace": {
-			input:                `{hi`,
-			expectedErrorMessage: "invalid syntax: missing closing '}'",
+			input:         `{hi`,
+			expectedError: errSyntaxMissingClosingBrace,
 		},
 		"only closing brace": {
-			input:                `hi}`,
-			expectedErrorMessage: "invalid syntax: encountered '}' without opening '{'",
+			input:         `hi}`,
+			expectedError: errSyntaxClosingBraceWithoutOpen,
 		},
 		"only opening brace, closing escaped": {
-			input:                `{hi\}`,
-			expectedErrorMessage: "invalid syntax: missing closing '}'",
+			input:         `{hi\}`,
+			expectedError: errSyntaxMissingClosingBrace,
 		},
 		"only closing brace, opening escaped": {
-			input:                `\{hi}`,
-			expectedErrorMessage: "invalid syntax: encountered '}' without opening '{'",
+			input:         `\{hi}`,
+			expectedError: errSyntaxClosingBraceWithoutOpen,
 		},
 		"braces within braces": {
-			input:                "{{hi}}",
-			expectedErrorMessage: "invalid syntax: second '{' without closing '}'",
+			input:         "{{hi}}",
+			expectedError: errSyntaxDoubleOpeningBraces,
 		},
 		"single brace within braces": {
-			input:                "{{hi}",
-			expectedErrorMessage: "invalid syntax: second '{' without closing '}'",
+			input:         "{{hi}",
+			expectedError: errSyntaxDoubleOpeningBraces,
 		},
 		"double closing/missing opening": {
-			input:                "{hi}}",
-			expectedErrorMessage: "invalid syntax: encountered '}' without opening '{'",
+			input:         "{hi}}",
+			expectedError: errSyntaxClosingBraceWithoutOpen,
 		},
 		"negative capture group index": {
-			input:                "{-1}",
-			expectedErrorMessage: "invalid syntax: negative capture group reference {-1}",
+			input:         "{-1}",
+			expectedError: errNegativeCaptureGroup{-1},
 		},
 		"empty braces": {
-			input:                "{}",
-			expectedErrorMessage: "invalid syntax: empty braces '{}'",
+			input:         "{}",
+			expectedError: errSyntaxEmptyBraces,
 		},
 		"unknown option": {
-			input:                "{hi:unknown}",
-			expectedErrorMessage: "{hi:unknown} unknown option: 'unknown'",
+			input:         "{hi:unknown}",
+			expectedError: errOptionUnknown{"hi:unknown", "unknown"},
 		},
 		"offset option non-numeric": {
-			input:                "{hi:offset=word}",
-			expectedErrorMessage: "{hi:offset=word} error parsing expand option 'offset=word': cannot convert to integer",
+			input:         "{hi:offset=word}",
+			expectedError: errOptionArgNonNumeric{"hi:offset=word", "offset=word"},
 		},
 		"padding option non-numeric": {
-			input:                "{hi:pad=word}",
-			expectedErrorMessage: "{hi:pad=word} error parsing expand option 'pad=word': cannot convert to integer",
+			input:         "{hi:pad=word}",
+			expectedError: errOptionArgNonNumeric{"hi:pad=word", "pad=word"},
 		},
 		"padding option non-positive": {
-			input:                "{hi:pad=0}",
-			expectedErrorMessage: "{hi:pad=0} option 'pad=0': pad length must be positive",
+			input:         "{hi:pad=0}",
+			expectedError: errOptionNonPositivePad{"hi:pad=0", "pad=0"},
 		},
 	}
 
 	for name, testCase := range testCases {
 		_, err := parseTemplate(testCase.input)
 		// current comparing the error message only
-		if err == nil || err.Error() != testCase.expectedErrorMessage {
+		if err != testCase.expectedError {
 			t.Logf("test %s: should get error\n", name)
-			t.Logf("expected: %s\n", testCase.expectedErrorMessage)
+			t.Logf("expected: %v\n", testCase.expectedError)
 			t.Logf("got: %v\n", err)
 			t.Fail()
 		}

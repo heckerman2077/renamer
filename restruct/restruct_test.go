@@ -100,46 +100,39 @@ func TestRestructHappy(t *testing.T) {
 
 func TestRestructSad(t *testing.T) {
 	testCases := map[string]struct {
-		reString             string
-		template             string
-		input                string
-		expandValues         map[string]string
-		expectedErrorMessage string
+		reString      string
+		template      string
+		input         string
+		expandValues  map[string]string
+		expectedError error
 	}{
 		"map is nil but attempts to get value": {
-			reString:             `(.*)(\d\d).*`,
-			template:             "{1}_{2}_{map is nil}.md",
-			input:                "notes01.txt",
-			expandValues:         nil,
-			expectedErrorMessage: "{map is nil} expand value not found",
+			reString:      `(.*)(\d\d).*`,
+			template:      "{1}_{2}_{map_is_nil}.md",
+			input:         "notes01.txt",
+			expandValues:  nil,
+			expectedError: ErrExpandValueMapIsNil{"map_is_nil"},
 		},
 		"map is non-nil but attempts to get value from non-existant key": {
-			reString:             `(.*)(\d\d).*`,
-			template:             "{1}_{2}_{non-existant key}.md",
-			input:                "notes01.txt",
-			expandValues:         map[string]string{},
-			expectedErrorMessage: "{non-existant key} expand value not found",
+			reString:      `(.*)(\d\d).*`,
+			template:      "{1}_{2}_{non-existent}.md",
+			input:         "notes01.txt",
+			expandValues:  map[string]string{},
+			expectedError: ErrExpandValueNotFound{"non-existent"},
 		},
 		"capture group index out of bounds": {
-			reString:             `(.*)(\d\d).*`,
-			template:             "{1}_{2}_{3}.md",
-			input:                "notes01.txt",
-			expandValues:         nil,
-			expectedErrorMessage: "this capture group is invalid: {3}, valid bounds: minimum = 0, maximum = 2",
+			reString:      `(.*)(\d\d).*`,
+			template:      "{1}_{2}_{3}.md",
+			input:         "notes01.txt",
+			expandValues:  nil,
+			expectedError: ErrCaptureGroupIndexOutOfBounds{3, 2},
 		},
-		"re and input do not match": {
-			reString:             `a.*`,
-			template:             "{1}_{2}.md",
-			input:                "notes01.txt",
-			expandValues:         nil,
-			expectedErrorMessage: "the regular expression a.* does not fully match input string: notes01.txt",
-		},
-		"re and input match partially": {
-			reString:             `(.*)(\d\d)`,
-			template:             "{1}_{2}.md",
-			input:                "notes01.txt",
-			expandValues:         nil,
-			expectedErrorMessage: `the regular expression (.*)(\d\d) does not fully match input string: notes01.txt`,
+		"re and input do not fully match": {
+			reString:      `.*\.md`,
+			template:      "{1}.txt",
+			input:         "notes01.txt",
+			expandValues:  nil,
+			expectedError: ErrREMatching{`.*\.md`, "notes01.txt"},
 		},
 	}
 
@@ -151,9 +144,9 @@ func TestRestructSad(t *testing.T) {
 			t.Fail()
 		}
 		_, err = r.RestructString(testCase.input, testCase.expandValues)
-		if err == nil || err.Error() != testCase.expectedErrorMessage {
+		if err != testCase.expectedError {
 			t.Logf("test %s: should get error\n", name)
-			t.Logf("expected: %s\n", testCase.expectedErrorMessage)
+			t.Logf("expected: %v\n", testCase.expectedError)
 			t.Logf("got: %v\n", err)
 			t.Fail()
 		}

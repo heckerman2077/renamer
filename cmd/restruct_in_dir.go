@@ -50,16 +50,16 @@ func RestructInDir(flags restructFlags, readDirFsys fs.ReadDirFS, path string, r
 		}
 
 		newName, err := r.RestructString(oldName, metadata)
-		if _, ok := errors.AsType[restruct.REMatchingError](err); ok {
+		if _, ok := errors.AsType[restruct.ErrREMatching](err); ok {
 			// skip filesnames that do not fully match the regular expression
 			continue
 		}
-		if e, ok := errors.AsType[restruct.ExpandValueNotFoundError](err); ok {
-			if !flags.metadataEnabled {
-				return renameCount, fmt.Errorf("%w, run renamer with --metadata flag to enable metadata", e)
-			}
-
-			fmt.Printf("Expand value for {%s} not found, skipping...\n", e.ExpandKey)
+		if e, ok := errors.AsType[restruct.ErrExpandValueMapIsNil](err); ok {
+			// maps is nil aka metadata not enabled
+			return renameCount, fmt.Errorf("--metadata flag not provided, cannot find expand value for {%s}", e.ExpandStr)
+		}
+		if e, ok := errors.AsType[restruct.ErrExpandValueNotFound](err); ok {
+			fmt.Printf("skipping '%s' expand value for {%s} not found\n", oldName, e.ExpandStr)
 			continue
 		}
 		if err != nil {

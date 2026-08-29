@@ -1,7 +1,6 @@
 package restruct
 
 import (
-	"fmt"
 	"strings"
 )
 
@@ -14,7 +13,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 
 	if matches == nil || matches[1] != len(input) {
 		// could not fully match regular expresion with input
-		return "", REMatchingError{r.re.String(), input}
+		return "", ErrREMatching{r.re.String(), input}
 	}
 
 	// this is the number of capture groups, indexed through [1, maxCaptureGroup] inclusive
@@ -27,7 +26,7 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 
 			captureGroupIndex := int(elem.elemType)
 			if captureGroupIndex > maxCaptureGroup {
-				return "", fmt.Errorf("this capture group is invalid: {%d}, valid bounds: minimum = 0, maximum = %d", captureGroupIndex, maxCaptureGroup)
+				return "", ErrCaptureGroupIndexOutOfBounds{captureGroupIndex, maxCaptureGroup}
 			}
 
 			// argument to WriteString is the concrete string value of the capture group
@@ -39,18 +38,17 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 
 		if elem.elemType == expanded {
 			// this is a non-capture group expanded value
-			// first check if there is a corresponding value in expandValues map[string]string
-			// this can override capture groups
-			if expandValues != nil {
-				expandedValue, ok := expandValues[elem.value]
-				if ok {
-					builder.WriteString(applyOptions(expandedValue, elem.expandOpts))
-					continue
-				}
+			if expandValues == nil {
+				return "", ErrExpandValueMapIsNil{elem.value}
+			}
+			expandedValue, ok := expandValues[elem.value]
+			if ok {
+				builder.WriteString(applyOptions(expandedValue, elem.expandOpts))
+				continue
 			}
 
 			// value not found in expandValues map[string]string
-			return "", ExpandValueNotFoundError{elem.value}
+			return "", ErrExpandValueNotFound{elem.value}
 		}
 
 		// elem.parsedType == literal
