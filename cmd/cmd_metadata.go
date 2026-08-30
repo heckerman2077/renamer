@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"fmt"
+	"sort"
 
 	"github.com/spf13/cobra"
 )
@@ -26,8 +27,14 @@ to quickly create a Cobra application.`,
 			return err
 		}
 		fmt.Printf("Metadata for %s\n", args[0])
-		for k, v := range metadata {
-			fmt.Printf("{%s}: %s\n", k, v)
+		// get all keys from metadata map, sort them, then print the key value pairs sorted by key
+		var keys []string
+		for k := range metadata {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			fmt.Printf("{%s}: %s\n", k, metadata[k])
 		}
 
 		return nil

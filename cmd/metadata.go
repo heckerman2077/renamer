@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"strconv"
+	"strings"
 	"time"
 )
 
@@ -15,11 +15,22 @@ func getMetadata(path string) (map[string]string, error) {
 	metadata := map[string]string{}
 
 	// metatdata provided by os.Stat (basically every file has these)
-	metadata["size"] = fmt.Sprintf("%sB", strconv.FormatInt(info.Size(), 10))
+	metadata["size"] = fmt.Sprintf("%dB", info.Size())
 	metadata["mod_time"] = info.ModTime().Format(time.TimeOnly)
 	metadata["mod_date"] = info.ModTime().Format(time.DateOnly)
 
-	// TODO parse metadata for specific file types
+	// parse metadata for specific file types
+
+	_, extension, ok := strings.CutLast(path, ".")
+	if !ok {
+		return metadata, nil
+	}
+	extension = strings.ToLower(extension)
+
+	switch extension {
+	case "jpg", "jpeg", "tif", "tiff", "wav", "png", "webp":
+		imgMetadata(path, metadata)
+	}
 
 	return metadata, nil
 }

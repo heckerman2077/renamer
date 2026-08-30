@@ -2,7 +2,10 @@ module github.com/heckerman2077/renamer
 
 go 1.27.0
 
-require github.com/spf13/cobra v1.10.2
+require (
+	github.com/rwcarlsen/goexif v0.0.0-20190401172101-9e8deecbddbd
+	github.com/spf13/cobra v1.10.2
+)
 
 require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
