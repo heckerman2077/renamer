@@ -13,7 +13,7 @@ type ErrREMatching struct {
 }
 
 func (e ErrREMatching) Error() string {
-	return fmt.Sprintf("error: the regular expression '%s' does not fully match input string: '%s'", e.RE, e.Input)
+	return fmt.Sprintf("the regular expression '%s' does not fully match input string: '%s'", e.RE, e.Input)
 }
 
 type ErrExpandValueNotFound struct {
@@ -21,7 +21,7 @@ type ErrExpandValueNotFound struct {
 }
 
 func (e ErrExpandValueNotFound) Error() string {
-	return fmt.Sprintf("error: expand value for {%s} not found", e.ExpandStr)
+	return fmt.Sprintf("expand value for {%s} not found", e.ExpandStr)
 }
 
 type ErrExpandValueMapIsNil struct {
@@ -29,7 +29,7 @@ type ErrExpandValueMapIsNil struct {
 }
 
 func (e ErrExpandValueMapIsNil) Error() string {
-	return fmt.Sprintf("error: attempted to expand {%s}, but the provided expandValues map is nil", e.ExpandStr)
+	return fmt.Sprintf("attempted to expand {%s}, but the provided expandValues map is nil", e.ExpandStr)
 }
 
 type ErrCaptureGroupIndexOutOfBounds struct {
@@ -38,5 +38,5 @@ type ErrCaptureGroupIndexOutOfBounds struct {
 }
 
 func (e ErrCaptureGroupIndexOutOfBounds) Error() string {
-	return fmt.Sprintf("error: capture group index {%d} is out of bounds, valid bounds: [0, %d] inclusive", e.CaptureGroupIndex, e.UpperBound)
+	return fmt.Sprintf("capture group index {%d} is out of bounds, valid bounds: [0, %d] inclusive", e.CaptureGroupIndex, e.UpperBound)
 }
