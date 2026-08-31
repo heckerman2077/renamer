@@ -4,6 +4,8 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -168,7 +170,20 @@ d   'note04.txt' -> 'my_notes_04.txt'
 		}
 		os.Stdout = wPipe
 
-		actualRenameCount, err := RestructInDir(testCase.flags, testCase.inputFsys, testCase.path, r)
+		state := restructCmdState{
+			testCase.flags,
+			r,
+		}
+		renameEntries, err := restructInDir(testCase.inputFsys, testCase.path, 0, state)
+		slices.SortFunc(renameEntries, func(a, b renameEntry) int {
+			// sort by recursionDepth, smaller first
+			// then by originalPath
+			if a.recursionDepth == b.recursionDepth {
+				return strings.Compare(a.originalPath, b.originalPath)
+			}
+			return a.recursionDepth - b.recursionDepth
+		})
+		actualRenameCount := renamePreviewCount(renameEntries)
 
 		os.Stdout = stdout
 		if err := wPipe.Close(); err != nil {
@@ -188,10 +203,8 @@ d   'note04.txt' -> 'my_notes_04.txt'
 
 		if actualOutput != testCase.expectedOutput {
 			t.Logf("test %s: output differs", name)
-			t.Log("expected:")
-			t.Log(testCase.expectedOutput)
-			t.Log("got:")
-			t.Log(actualOutput)
+			t.Logf("expected:\n%s", testCase.expectedOutput)
+			t.Logf("got:\n%s", actualOutput)
 			t.Fail()
 		}
 		if actualRenameCount != testCase.expectedRenameCount {
