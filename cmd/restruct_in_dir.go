@@ -18,34 +18,6 @@ type renameEntry struct {
 	err            error
 }
 
-type errObtainingMetadata struct {
-	originalPath string
-}
-
-func (e errObtainingMetadata) Error() string {
-	return fmt.Sprintf("error obtaining metadata for '%s'", e.originalPath)
-}
-
-type errRenameAlreadyExists struct {
-	originalPath     string
-	alreadyExistPath string
-	isDir            bool
-}
-
-func (e errRenameAlreadyExists) Error() string {
-	return fmt.Sprintf("skipping '%s' -> '%s', '%s' already exists", e.originalPath, e.alreadyExistPath, e.alreadyExistPath)
-}
-
-type errMetadataNotEnabled struct {
-	templateExpandStr string
-}
-
-func (e errMetadataNotEnabled) Error() string {
-	return fmt.Sprintf("--metadata flag not provided, cannot find expand value for {%s}", e.templateExpandStr)
-}
-
-var errSkip = errors.New("skip")
-
 func restructInDir(readDirFsys fs.ReadDirFS, path string, recursionDepth int, state restructCmdState) (renameEntries []renameEntry, e error) {
 	files, err := readDirFsys.ReadDir(path)
 	if err != nil {
@@ -114,7 +86,7 @@ func restructRename(file fs.DirEntry, path string, recursionDepth int, state res
 		return renameEntry{}, errMetadataNotEnabled{e.ExpandStr}
 	}
 	if e, ok := errors.AsType[restruct.ErrExpandValueNotFound](err); ok {
-		return renameEntry{originalPath, "", file.IsDir(), recursionDepth, fmt.Errorf("skipping '%s', %w", originalPath, e)}, nil
+		return renameEntry{originalPath, "", file.IsDir(), recursionDepth, errMetadataNotFound{file.Name(), e.ExpandStr}}, nil
 	}
 	if err != nil {
 		// fatal error
