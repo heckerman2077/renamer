@@ -28,7 +28,7 @@ func renamePreviewCount(renameEntries []renameEntry, skipped []error) {
 	}
 }
 
-func renameSyscall(renameEntries []renameEntry) (renameCount int) {
+func renameSyscall(renameEntries []renameEntry, state restructCmdState) (renameCount int) {
 	for _, entry := range renameEntries {
 		exists, existsAndIsDir, err := fileExistsIsDir(entry.renamedPath)
 		if err != nil {
@@ -43,9 +43,7 @@ func renameSyscall(renameEntries []renameEntry) (renameCount int) {
 		}
 		if exists {
 			// can overwrite
-			// TODO overwrite flag, always skip for now
-			overwriteFlag := false
-			if !overwriteFlag {
+			if !state.flags.overwrite {
 				fmt.Println(errRenameAlreadyExists{entry.originalPath, entry.renamedPath, existsAndIsDir})
 				continue
 			}

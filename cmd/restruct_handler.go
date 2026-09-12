@@ -48,7 +48,7 @@ func handlerRestruct(flags restructFlags, path, reString, template string) error
 	}
 
 	if flags.confirm {
-		renameCount := renameSyscall(renameEntries)
+		renameCount := renameSyscall(renameEntries, state)
 		fmt.Printf("Files renamed: %d\n", renameCount)
 	} else {
 		slices.SortFunc(renameEntries, func(a, b renameEntry) int {

@@ -112,9 +112,7 @@ func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renam
 		}
 		if exists {
 			// overwrite possible but do not overwrite by default
-			// TODO add flag for overwriting
-			todoOverwriteFlag := false
-			if !todoOverwriteFlag {
+			if !state.flags.overwrite {
 				runtimeSkipped = append(runtimeSkipped, errRenameAlreadyExists{originalPath, renamedPath, existsAndIsDir})
 				continue
 			}

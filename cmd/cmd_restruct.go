@@ -14,6 +14,7 @@ type restructFlags struct {
 	recursive          bool
 	metadataEnabled    bool
 	includeDirectories bool
+	overwrite          bool
 }
 
 var flagsGlobal restructFlags
@@ -60,4 +61,5 @@ func init() {
 	rootCmd.PersistentFlags().BoolVarP(&flagsGlobal.includeDirectories, "include-directories", "d", false, "include directories when renaming")
 	rootCmd.PersistentFlags().BoolVarP(&flagsGlobal.metadataEnabled, "metadata", "m", false, "enable metadata to be used in rename template")
 	rootCmd.PersistentFlags().BoolVarP(&flagsGlobal.recursive, "recursive", "r", false, "apply rename operation recursively")
+	rootCmd.PersistentFlags().BoolVarP(&flagsGlobal.overwrite, "overwrite", "o", false, "overwrite existing non-directories if they share a to-be-renamed name")
 }
