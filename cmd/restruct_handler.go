@@ -42,7 +42,7 @@ func handlerRestruct(flags restructFlags, path, reString, template string) error
 		flags,
 		r,
 	}
-	renameEntries, err := restructInDir(readDirFsys, path, 0, state)
+	renameEntries, skipped, err := restructInDir(readDirFsys, path, state)
 	if err != nil {
 		return err
 	}
@@ -59,9 +59,9 @@ func handlerRestruct(flags restructFlags, path, reString, template string) error
 			}
 			return a.recursionDepth - b.recursionDepth
 		})
-		renameCount := renamePreviewCount(renameEntries)
+		renamePreviewCount(renameEntries, skipped)
 		fmt.Println()
-		fmt.Printf("Files to be renamed: %d\n", renameCount)
+		fmt.Printf("Files to be renamed: %d\n", len(renameEntries))
 		fmt.Println("--------------- End of Preview ---------------")
 		fmt.Println("Run renamer again with the --confirm flag to apply the rename")
 	}

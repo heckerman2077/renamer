@@ -174,7 +174,7 @@ d   'note04.txt' -> 'my_notes_04.txt'
 			testCase.flags,
 			r,
 		}
-		renameEntries, err := restructInDir(testCase.inputFsys, testCase.path, 0, state)
+		renameEntries, skipped, err := restructInDir(testCase.inputFsys, testCase.path, state)
 		slices.SortFunc(renameEntries, func(a, b renameEntry) int {
 			// sort by recursionDepth, smaller first
 			// then by originalPath
@@ -183,7 +183,8 @@ d   'note04.txt' -> 'my_notes_04.txt'
 			}
 			return a.recursionDepth - b.recursionDepth
 		})
-		actualRenameCount := renamePreviewCount(renameEntries)
+		renamePreviewCount(renameEntries, skipped)
+		actualRenameCount := len(renameEntries)
 
 		os.Stdout = stdout
 		if err := wPipe.Close(); err != nil {

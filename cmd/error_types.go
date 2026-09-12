@@ -30,6 +30,9 @@ type errRenameAlreadyExists struct {
 }
 
 func (e errRenameAlreadyExists) Error() string {
+	if e.isDir {
+		return fmt.Sprintf("skipping '%s' -> '%s', '%s' already exists and is a directory", e.originalPath, e.alreadyExistPath, e.alreadyExistPath)
+	}
 	return fmt.Sprintf("skipping '%s' -> '%s', '%s' already exists", e.originalPath, e.alreadyExistPath, e.alreadyExistPath)
 }
 
