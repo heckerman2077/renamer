@@ -2,11 +2,13 @@ package cmd
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 )
 
-func fileExistsIsDir(filepath string) (exists, existsAndisDir bool, e error) {
-	info, err := os.Stat(filepath)
+func fileExistsIsDir(filepath string, fsys fs.FS) (exists, existsAndisDir bool, e error) {
+	statFsys := fsys.(fs.StatFS)
+	info, err := statFsys.Stat(filepath)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			// does not exist

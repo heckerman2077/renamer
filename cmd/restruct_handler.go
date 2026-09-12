@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -14,6 +13,7 @@ import (
 type restructCmdState struct {
 	flags restructFlags
 	r     restruct.Restruct
+	fsys  fs.FS
 }
 
 func handlerRestruct(flags restructFlags, path, reString, template string) error {
@@ -34,15 +34,12 @@ func handlerRestruct(flags restructFlags, path, reString, template string) error
 	}
 
 	fsys := os.DirFS(path)
-	readDirFsys, ok := fsys.(fs.ReadDirFS)
-	if !ok {
-		return errors.New("os.DirFS did not return a result implementing fs.ReadDirFS")
-	}
 	state := restructCmdState{
 		flags,
 		r,
+		fsys,
 	}
-	renameEntries, skipped, err := restructInDir(readDirFsys, path, state)
+	renameEntries, skipped, err := restructInDir(path, state)
 	if err != nil {
 		return err
 	}

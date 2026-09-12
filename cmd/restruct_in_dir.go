@@ -8,8 +8,8 @@ import (
 	"github.com/heckerman2077/renamer/restruct"
 )
 
-func restructInDir(readDirFsys fs.ReadDirFS, path string, state restructCmdState) (renameEntries []renameEntry, runtimeSkipped []error, err error) {
-	filesToRename, err := getFilesToRename(readDirFsys, path, 0, state)
+func restructInDir(path string, state restructCmdState) (renameEntries []renameEntry, runtimeSkipped []error, err error) {
+	filesToRename, err := getFilesToRename(path, 0, state)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -17,7 +17,8 @@ func restructInDir(readDirFsys fs.ReadDirFS, path string, state restructCmdState
 	return restructRename(filesToRename, state)
 }
 
-func getFilesToRename(readDirFsys fs.ReadDirFS, path string, recursionDepth int, state restructCmdState) (toBeRenamed []fileRenameArgs, err error) {
+func getFilesToRename(path string, recursionDepth int, state restructCmdState) (toBeRenamed []fileRenameArgs, err error) {
+	readDirFsys := state.fsys.(fs.ReadDirFS)
 	files, err := readDirFsys.ReadDir(path)
 	if err != nil {
 		return nil, err
@@ -27,7 +28,7 @@ func getFilesToRename(readDirFsys fs.ReadDirFS, path string, recursionDepth int,
 		if file.IsDir() {
 			if state.flags.recursive {
 				dirPath := filepath.Join(path, file.Name())
-				results, err := getFilesToRename(readDirFsys, dirPath, recursionDepth+1, state)
+				results, err := getFilesToRename(dirPath, recursionDepth+1, state)
 				if err != nil {
 					return nil, err
 				}
@@ -101,7 +102,7 @@ func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renam
 		renamedPath := filepath.Join(args.path, newName)
 
 		// check if a file with the new name already exists
-		exists, existsAndIsDir, err := fileExistsIsDir(renamedPath)
+		exists, existsAndIsDir, err := fileExistsIsDir(renamedPath, state.fsys)
 		if err != nil {
 			return nil, nil, err
 		}

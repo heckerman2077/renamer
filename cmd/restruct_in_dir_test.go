@@ -173,8 +173,9 @@ d   'note04.txt' -> 'my_notes_04.txt'
 		state := restructCmdState{
 			testCase.flags,
 			r,
+			testCase.inputFsys,
 		}
-		renameEntries, skipped, err := restructInDir(testCase.inputFsys, testCase.path, state)
+		renameEntries, skipped, err := restructInDir(testCase.path, state)
 		slices.SortFunc(renameEntries, func(a, b renameEntry) int {
 			// sort by recursionDepth, smaller first
 			// then by originalPath

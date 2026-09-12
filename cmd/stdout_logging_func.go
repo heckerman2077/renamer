@@ -30,7 +30,7 @@ func renamePreviewCount(renameEntries []renameEntry, skipped []error) {
 
 func renameSyscall(renameEntries []renameEntry, state restructCmdState) (renameCount int) {
 	for _, entry := range renameEntries {
-		exists, existsAndIsDir, err := fileExistsIsDir(entry.renamedPath)
+		exists, existsAndIsDir, err := fileExistsIsDir(entry.renamedPath, state.fsys)
 		if err != nil {
 			// some kind of os level error
 			fmt.Printf("skipping '%s' -> '%s', error: %v\n", entry.originalPath, entry.renamedPath, err)
