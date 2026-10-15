@@ -65,9 +65,9 @@ type renameEntry struct {
 	recursionDepth int
 }
 
-// the runtimeSkipped error slice describes why some files cannot be renamed
-// the two possible errors right now are errMetadataNotFound and errRenameAlreadyExists
-func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renameEntries []renameEntry, runtimeSkipped []error, err error) {
+// the skipped error slice contain information on why some renameEntries should be skipped
+// the two possible reasons are errMetadataNotFound and errRenameAlreadyExists
+func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renameEntries []renameEntry, skipped []error, err error) {
 	for _, args := range toBeRenamed {
 		originalName := args.filename
 		originalPath := filepath.Join(args.path, originalName)
@@ -88,7 +88,7 @@ func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renam
 		}
 		if e, ok := errors.AsType[restruct.ErrExpandValueNotFound](err); ok {
 			// non-fatal, should skip
-			runtimeSkipped = append(runtimeSkipped, errMetadataNotFound{args.filename, e.ExpandStr})
+			skipped = append(skipped, errMetadataNotFound{args.filename, e.ExpandStr})
 		}
 		if e, ok := errors.AsType[restruct.ErrExpandValueMapIsNil](err); ok {
 			// maps is nil aka metadata not enabled, fatal
@@ -108,13 +108,13 @@ func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renam
 		}
 		if existsAndIsDir {
 			// cannot overwrite a directory with os.Rename
-			runtimeSkipped = append(runtimeSkipped, errRenameAlreadyExists{originalPath, renamedPath, existsAndIsDir})
+			skipped = append(skipped, errRenameAlreadyExists{originalPath, renamedPath, existsAndIsDir})
 			continue
 		}
 		if exists {
 			// overwrite possible but do not overwrite by default
 			if !state.flags.overwrite {
-				runtimeSkipped = append(runtimeSkipped, errRenameAlreadyExists{originalPath, renamedPath, existsAndIsDir})
+				skipped = append(skipped, errRenameAlreadyExists{originalPath, renamedPath, existsAndIsDir})
 				continue
 			}
 		}
@@ -127,5 +127,5 @@ func restructRename(toBeRenamed []fileRenameArgs, state restructCmdState) (renam
 		})
 	}
 
-	return renameEntries, runtimeSkipped, nil
+	return renameEntries, skipped, nil
 }
