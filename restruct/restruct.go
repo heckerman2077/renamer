@@ -11,7 +11,8 @@ func (r Restruct) RestructString(input string, expandValues map[string]string) (
 	// slice storing the capture group indices
 	matches := r.re.FindStringSubmatchIndex(input)
 
-	if matches == nil || matches[1] != len(input) {
+	// matches must not be nil and the first match must be the entire input string
+	if matches == nil || matches[0] != 0 || matches[1] != len(input) {
 		// could not fully match regular expresion with input
 		return "", ErrREMatching{r.re.String(), input}
 	}
