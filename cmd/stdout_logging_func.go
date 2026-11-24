@@ -6,9 +6,6 @@ import (
 )
 
 func renamePreviewCount(renameEntries []renameEntry, skipped []error) {
-	if renameEntries == nil {
-		return
-	}
 	for _, entry := range renameEntries {
 		if entry.isDir {
 			fmt.Print("d   ")
@@ -18,7 +15,7 @@ func renamePreviewCount(renameEntries []renameEntry, skipped []error) {
 		fmt.Printf("'%s' -> '%s'\n", entry.originalPath, entry.renamedPath)
 	}
 
-	if skipped == nil {
+	if len(skipped) == 0 {
 		return
 	}
 	fmt.Println()
