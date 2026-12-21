@@ -22,15 +22,31 @@ var flagsGlobal restructFlags
 // restructCmd represents the restruct command
 var restructCmd = &cobra.Command{
 	Use:   "restruct",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
+	Short: "Restructure filenames in batch using regular expression",
+	Long: `Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]
+	Use regular expression capture groups to capture parts of the original filename,
+	access the captured groups with curly braces and group number, e.g. {1} is capture group 1
 
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.
+	Given files:
+	01intro.pdf
+	02basic.pdf
+	......
+	19last_topic.pdf
+	20appendix.pdf
 
-Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]`,
+	The command below will print a preview of the renames will be printed.
+	No files will be renamed unless the --confirm flag is given.
+	I will only show part of the preview here for brevity.
+
+	renamer restruct '(\d\d)(.*)(\.pdf)' 'some_title_ch{1}_{2}{3}'
+
+
+	'01basic.pdf' -> 'some_title_ch01_intro.pdf'
+	'02basic.pdf' -> 'some_title_ch02_basic.pdf'
+	......
+	'19last_topic.pdf' -> 'some_title_ch19_last_topic.pdf'
+	'20appendix.pdf' -> 'some_title_ch20_appendix.pdf'
+`,
 	Args: cobra.RangeArgs(2, 3),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		reString := args[0]

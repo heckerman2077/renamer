@@ -12,10 +12,6 @@
 go install github.com/heckerman2077/renamer
 ```
 
-### Binary Release
-
-TODO: setup binary release
-
 ## Build from source
 
 ```bash
@@ -34,4 +30,29 @@ If the `renamer` command is not found, you can either:
 
 ## Usage
 
-TODO
+```
+Usage: renamer restruct <REGEX> <TEMPLATE> [PATH]
+Use regular expression capture groups to capture parts of the original filename,
+access the captured groups with curly braces and group number
+e.g. {1} is capture group 1
+
+Given files:
+01intro.pdf
+02basic.pdf
+......
+19last_topic.pdf
+20appendix.pdf
+
+The command below will print a preview of the renames will be printed.
+No files will be renamed unless the --confirm flag is given.
+I will only show part of the preview here for brevity.
+
+renamer restruct '(\d\d)(.*)(\.pdf)' 'some_title_ch{1}_{2}{3}'
+
+
+'01basic.pdf' -> 'some_title_ch01_intro.pdf'
+'02basic.pdf' -> 'some_title_ch02_basic.pdf'
+......
+'19last_topic.pdf' -> 'some_title_ch19_last_topic.pdf'
+'20appendix.pdf' -> 'some_title_ch20_appendix.pdf'
+```
